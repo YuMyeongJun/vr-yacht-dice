@@ -104,7 +104,7 @@ export class Dice3DManager {
   private createDiceFace(dice: HTMLElement, faceNumber: number): void {
     const diceSize = 0.15;
     const offset = diceSize / 2 + 0.001;
-    const dotSize = 0.02;
+    const dotSize = 0.025;
     const dotOffset = diceSize * 0.25;
     
     const positions = [
@@ -122,13 +122,14 @@ export class Dice3DManager {
     face.setAttribute('position', config.pos);
     face.setAttribute('rotation', config.rot);
     
-    // 주사위 눈을 평평한 원형 점으로 표현
+    // 주사위 눈을 평평한 원형 점으로 표현 (작은 구체를 매우 얇게)
     config.dots.forEach((dotPos) => {
       const dot = document.createElement('a-entity') as HTMLElement;
-      dot.setAttribute('geometry', `primitive: circle; radius: ${dotSize}`);
-      dot.setAttribute('material', 'color: #000000; shader: flat; side: double');
+      // 작은 구체를 매우 얇게 만들어서 평평하게 보이게
+      dot.setAttribute('geometry', `primitive: sphere; radius: ${dotSize}; segmentsWidth: 16; segmentsHeight: 16`);
+      dot.setAttribute('material', 'color: #000000; shader: flat; side: double; opacity: 1');
       dot.setAttribute('position', `${dotPos[0]} ${dotPos[1]} 0.001`);
-      dot.setAttribute('rotation', '0 0 0');
+      dot.setAttribute('scale', '1 1 0.1'); // Z축을 매우 얇게 만들어서 평평하게
       face.appendChild(dot);
     });
     
