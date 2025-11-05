@@ -279,9 +279,8 @@ export class Dice3DManager {
         // 포물선 운동: 올라갔다가 떨어지도록
         const jumpProgress = Math.sin(progress * Math.PI);
         const currentHeight = jumpHeight * jumpProgress;
-        // 바닥 높이 (테이블 위, diceArea의 y 위치)
-        const floorY = 1.3;
-        const currentY = Math.max(floorY, startPos.y + currentHeight);
+        // 원래 위치의 Y값을 기준으로 계산
+        const currentY = startPos.y + currentHeight;
         
         // 주사위가 판 안에서만 움직이도록 제한
         const shakeAmount = (1 - progress) * 0.05;
@@ -313,11 +312,10 @@ export class Dice3DManager {
         
         this.rollAnimationId = requestAnimationFrame(animate);
       } else {
-        // 애니메이션 종료 후 최종 위치 설정 (테이블 위로)
-        const finalY = 1.3; // 테이블 위 높이
+        // 애니메이션 종료 후 원래 위치로 복귀
         dice.setAttribute('position', {
           x: pos.x,
-          y: finalY,
+          y: pos.y,
           z: pos.z
         });
         // 최종 회전값은 정확한 값으로 설정 (랜덤 오프셋 없이)
