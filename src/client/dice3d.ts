@@ -107,13 +107,14 @@ export class Dice3DManager {
     const dotSize = 0.025;
     const dotOffset = diceSize * 0.25;
     
+    // 주사위 눈 패턴 (실제 주사위 패턴과 일치하도록)
     const positions = [
-      { pos: `0 ${offset} 0`, rot: '0 0 0', value: 1, dots: [[0, 0]] },
-      { pos: `0 -${offset} 0`, rot: '180 0 0', value: 6, dots: [[-dotOffset, -dotOffset], [-dotOffset, 0], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, 0], [dotOffset, dotOffset]] },
-      { pos: `${offset} 0 0`, rot: '0 90 0', value: 3, dots: [[-dotOffset, -dotOffset], [0, 0], [dotOffset, dotOffset]] },
-      { pos: `-${offset} 0 0`, rot: '0 -90 0', value: 4, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, dotOffset]] },
-      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2, dots: [[-dotOffset, 0], [dotOffset, 0]] },
-      { pos: `0 0 -${offset}`, rot: '90 0 0', value: 5, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [0, 0], [dotOffset, -dotOffset], [dotOffset, dotOffset]] }
+      { pos: `0 ${offset} 0`, rot: '0 0 0', value: 1, dots: [[0, 0]] }, // 중앙 1개
+      { pos: `0 -${offset} 0`, rot: '180 0 0', value: 6, dots: [[-dotOffset, -dotOffset], [-dotOffset, 0], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, 0], [dotOffset, dotOffset]] }, // 2x3 그리드
+      { pos: `${offset} 0 0`, rot: '0 90 0', value: 3, dots: [[-dotOffset, -dotOffset], [0, 0], [dotOffset, dotOffset]] }, // 대각선 3개
+      { pos: `-${offset} 0 0`, rot: '0 -90 0', value: 4, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, dotOffset]] }, // 모서리 4개
+      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2, dots: [[-dotOffset, dotOffset], [dotOffset, -dotOffset]] }, // 대각선 2개 (왼쪽 위-오른쪽 아래)
+      { pos: `0 0 -${offset}`, rot: '90 0 0', value: 5, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [0, 0], [dotOffset, -dotOffset], [dotOffset, dotOffset]] } // 모서리 4개 + 중앙
     ];
     
     const config = positions[faceNumber];
