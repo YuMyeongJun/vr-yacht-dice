@@ -185,7 +185,6 @@ export class Dice3DManager {
     
     // 주사위 눈을 평평한 원형 점으로 표현
     // face 엔티티가 회전하므로, 점은 face의 로컬 좌표계에서 배치
-    // 모든 면에서 점은 로컬 좌표계의 XY 평면에 배치하고, Z+ 방향으로 살짝 올림
     config.dots.forEach((dotPos) => {
       const dot = document.createElement('a-entity') as HTMLElement;
       dot.setAttribute('geometry', `primitive: sphere; radius: ${dotSize}; segmentsWidth: 16; segmentsHeight: 16`);
@@ -194,8 +193,30 @@ export class Dice3DManager {
       // face의 로컬 좌표계에서 점 배치
       // face가 회전하므로, 점은 항상 로컬 XY 평면에서 배치하고 Z+로 살짝 올림
       dot.setAttribute('position', `${dotPos[0]} ${dotPos[1]} 0.001`);
-      // 점을 면에 평평하게 만들기 위해 Y축을 얇게 (면이 회전하므로)
-      dot.setAttribute('scale', '1 1 0.1');
+      
+      // 각 면의 회전에 따라 스케일 조정
+      // 위/아래 면: XY 평면 → Z를 얇게
+      // 좌/우 면: YZ 평면 → X를 얇게  
+      // 앞/뒤 면: XZ 평면 → Y를 얇게
+      let scaleX = 1;
+      let scaleY = 1;
+      let scaleZ = 0.1;
+      
+      if (faceNumber === 2 || faceNumber === 3) { // 좌/우 면 (X축 회전)
+        scaleX = 0.1;
+        scaleY = 1;
+        scaleZ = 1;
+      } else if (faceNumber === 4 || faceNumber === 5) { // 앞/뒤 면 (Y축 회전)
+        scaleX = 1;
+        scaleY = 0.1;
+        scaleZ = 1;
+      } else { // 위/아래 면 (Z축 회전)
+        scaleX = 1;
+        scaleY = 1;
+        scaleZ = 0.1;
+      }
+      
+      dot.setAttribute('scale', `${scaleX} ${scaleY} ${scaleZ}`);
       face.appendChild(dot);
     });
     
