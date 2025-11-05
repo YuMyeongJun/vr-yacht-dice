@@ -26,6 +26,8 @@ export class YachtDiceGame {
 
   constructor(socket: Socket) {
     this.socket = socket;
+    // 게임 시작 시 첫 번째 플레이어가 시작
+    this.currentPlayer = 1;
     this.init();
   }
 

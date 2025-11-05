@@ -59,6 +59,8 @@ startGameBtn?.addEventListener('click', () => {
   game = new YachtDiceGame(socket);
   game.roomId = roomId;
   game.playerNumber = playerNumber;
+  // 게임 시작 시 첫 번째 플레이어가 시작하도록 설정
+  game.currentPlayer = 1;
   
   webrtc = new WebRTCManager(socket, roomId);
   
