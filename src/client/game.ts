@@ -52,6 +52,12 @@ export class YachtDiceGame {
   }
 
   async rollDice(): Promise<void> {
+    // 턴 체크를 먼저 수행
+    if (this.currentPlayer !== this.playerNumber) {
+      alert('현재는 상대방의 턴입니다.');
+      return;
+    }
+    
     if (this.rollsLeft <= 0) {
       alert('더 이상 주사위를 굴릴 수 없습니다. 턴을 종료하세요.');
       return;

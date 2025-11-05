@@ -113,7 +113,7 @@ export class Dice3DManager {
       { pos: `0 -${offset} 0`, rot: '180 0 0', value: 6, dots: [[-dotOffset, -dotOffset], [-dotOffset, 0], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, 0], [dotOffset, dotOffset]] }, // 2x3 그리드
       { pos: `${offset} 0 0`, rot: '0 90 0', value: 3, dots: [[-dotOffset, -dotOffset], [0, 0], [dotOffset, dotOffset]] }, // 대각선 3개
       { pos: `-${offset} 0 0`, rot: '0 -90 0', value: 4, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, dotOffset]] }, // 모서리 4개
-      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2, dots: [[-dotOffset, dotOffset], [dotOffset, -dotOffset]] }, // 대각선 2개 (왼쪽 위-오른쪽 아래)
+      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2, dots: [[-dotOffset, -dotOffset], [dotOffset, dotOffset]] }, // 대각선 2개 (왼쪽 위-오른쪽 아래)
       { pos: `0 0 -${offset}`, rot: '90 0 0', value: 5, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [0, 0], [dotOffset, -dotOffset], [dotOffset, dotOffset]] } // 모서리 4개 + 중앙
     ];
     
@@ -138,7 +138,9 @@ export class Dice3DManager {
   }
 
   async rollDice(diceValues: number[], keptIndices: number[] = []): Promise<void> {
-    if (this.isRolling) return;
+    if (this.isRolling) {
+      return Promise.resolve();
+    }
     
     this.isRolling = true;
     const rollDuration = 2000;
@@ -208,13 +210,18 @@ export class Dice3DManager {
       if (elapsed < duration) {
         const progress = elapsed / duration;
         
-        const gravityEffect = 9.8 * (progress * progress);
-        const currentHeight = jumpHeight * Math.sin(progress * Math.PI) - gravityEffect * 0.05;
-        const currentY = startPos.y + Math.max(0, currentHeight);
+        // 포물선 운동: 올라갔다가 떨어지도록
+        const jumpProgress = Math.sin(progress * Math.PI);
+        const currentHeight = jumpHeight * jumpProgress;
+        // 바닥 높이 (테이블 위, diceArea의 y 위치)
+        const floorY = 1.3;
+        const currentY = Math.max(floorY, startPos.y + currentHeight);
         
-        const shakeAmount = (1 - progress) * 0.1;
-        const currentX = startPos.x + randomOffsetX * (1 - progress) + (Math.random() - 0.5) * shakeAmount;
-        const currentZ = startPos.z + randomOffsetZ * (1 - progress) + (Math.random() - 0.5) * shakeAmount;
+        // 주사위가 판 안에서만 움직이도록 제한
+        const shakeAmount = (1 - progress) * 0.05;
+        const maxOffset = 0.3; // 판의 반 너비
+        const currentX = Math.max(-maxOffset, Math.min(maxOffset, startPos.x + randomOffsetX * (1 - progress) + (Math.random() - 0.5) * shakeAmount));
+        const currentZ = Math.max(-0.3, Math.min(0.3, startPos.z + randomOffsetZ * (1 - progress) + (Math.random() - 0.5) * shakeAmount));
         
         dice.setAttribute('position', {
           x: currentX,
@@ -240,9 +247,11 @@ export class Dice3DManager {
         
         this.rollAnimationId = requestAnimationFrame(animate);
       } else {
+        // 애니메이션 종료 후 최종 위치 설정 (테이블 위로)
+        const finalY = 1.3; // 테이블 위 높이
         dice.setAttribute('position', {
           x: pos.x,
-          y: pos.y,
+          y: finalY,
           z: pos.z
         });
         dice.setAttribute('rotation', {
@@ -250,6 +259,7 @@ export class Dice3DManager {
           y: targetRotation.y,
           z: targetRotation.z
         });
+        this.isRolling = false;
       }
     };
     
