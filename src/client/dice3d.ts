@@ -57,7 +57,7 @@ export class Dice3DManager {
     dice.setAttribute('position', `${pos.x} ${pos.y} ${pos.z}`);
     dice.setAttribute('class', 'dice-3d');
     dice.setAttribute('geometry', 'primitive: box; width: 0.15; height: 0.15; depth: 0.15');
-    dice.setAttribute('material', 'color: #FFE5B4; metalness: 0.2; roughness: 0.8; emissive: #FFE5B4; emissiveIntensity: 0.3');
+    dice.setAttribute('material', 'color: #FFE5B4; metalness: 0.3; roughness: 0.7; emissive: #FFE5B4; emissiveIntensity: 0.2; shader: standard');
     dice.setAttribute('rotation', '0 0 0');
     dice.setAttribute('scale', '1 1 1');
     
@@ -120,15 +120,15 @@ export class Dice3DManager {
     face.setAttribute('position', config.pos);
     face.setAttribute('rotation', config.rot);
     face.setAttribute('geometry', `primitive: plane; width: ${diceSize}; height: ${diceSize}`);
-    face.setAttribute('material', 'color: #000000; transparent: false; opacity: 1; shader: flat; side: double');
+    face.setAttribute('material', 'color: #000000; transparent: true; opacity: 0; shader: flat; side: double');
     
     const text = document.createElement('a-text') as HTMLElement;
     text.setAttribute('value', config.value.toString());
     text.setAttribute('align', 'center');
-    text.setAttribute('position', '0 0 0.005');
-    text.setAttribute('scale', '1.5 1.5 1.5');
-    text.setAttribute('color', '#FFFFFF');
-    text.setAttribute('width', '6');
+    text.setAttribute('position', '0 0 0.01');
+    text.setAttribute('scale', '1.2 1.2 1.2');
+    text.setAttribute('color', '#000000');
+    text.setAttribute('width', '5');
     text.setAttribute('baseline', 'center');
     text.setAttribute('side', 'double');
     text.setAttribute('negate', 'false');
