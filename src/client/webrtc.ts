@@ -10,12 +10,6 @@ interface SimplePeer {
   destroy(): void;
 }
 
-declare global {
-  interface Window {
-    SimplePeer?: SimplePeer;
-  }
-}
-
 export class WebRTCManager {
   private socket: Socket;
   private roomId: string;
@@ -124,7 +118,7 @@ export class WebRTCManager {
   }
 
   private async createPeerConnection(isInitiator: boolean): Promise<void> {
-    const SimplePeer = window.SimplePeer;
+    const SimplePeer = (window as any).SimplePeer;
     
     if (!SimplePeer) {
       console.error('SimplePeer가 로드되지 않았습니다.');
@@ -137,44 +131,46 @@ export class WebRTCManager {
       stream: this.localStream
     });
 
-    this.peer.on('signal', (data: any) => {
-      if (data.type === 'offer') {
-        this.socket.emit('offer', {
-          roomId: this.roomId,
-          offer: data
-        });
-      } else if (data.type === 'answer') {
-        this.socket.emit('answer', {
-          roomId: this.roomId,
-          answer: data
-        });
-      } else if (data.type === 'candidate') {
-        this.socket.emit('ice-candidate', {
-          roomId: this.roomId,
-          candidate: data
-        });
-      }
-    });
+    if (this.peer) {
+      this.peer.on('signal', (data: any) => {
+        if (data.type === 'offer') {
+          this.socket.emit('offer', {
+            roomId: this.roomId,
+            offer: data
+          });
+        } else if (data.type === 'answer') {
+          this.socket.emit('answer', {
+            roomId: this.roomId,
+            answer: data
+          });
+        } else if (data.type === 'candidate') {
+          this.socket.emit('ice-candidate', {
+            roomId: this.roomId,
+            candidate: data
+          });
+        }
+      });
 
-    this.peer.on('stream', (remoteStream: MediaStream) => {
-      this.remoteStream = remoteStream;
-      const remoteVideo = document.getElementById('remoteVideo') as HTMLVideoElement;
-      if (remoteVideo) {
-        remoteVideo.srcObject = remoteStream;
-        this.setupRemoteVideoTexture(remoteVideo);
-      }
-    });
+      this.peer.on('stream', (remoteStream: MediaStream) => {
+        this.remoteStream = remoteStream;
+        const remoteVideo = document.getElementById('remoteVideo') as HTMLVideoElement;
+        if (remoteVideo) {
+          remoteVideo.srcObject = remoteStream;
+          this.setupRemoteVideoTexture(remoteVideo);
+        }
+      });
 
-    this.peer.on('error', (err: Error) => {
-      console.error('Peer 연결 오류:', err);
-    });
+      this.peer.on('error', (err: Error) => {
+        console.error('Peer 연결 오류:', err);
+      });
 
-    this.peer.on('connect', () => {
-      console.log('Peer 연결 성공!');
-    });
+      this.peer.on('connect', () => {
+        console.log('Peer 연결 성공!');
+      });
+    }
   }
 
-  private setupRemoteVideoTexture(videoElement: HTMLVideoElement): void {
+  private setupRemoteVideoTexture(_videoElement: HTMLVideoElement): void {
     // 원격 비디오를 별도로 표시할 수 있도록 설정
   }
 
@@ -183,10 +179,10 @@ export class WebRTCManager {
       this.peer.destroy();
     }
     if (this.localStream) {
-      this.localStream.getTracks().forEach(track => track.stop());
+      this.localStream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
     }
     if (this.remoteStream) {
-      this.remoteStream.getTracks().forEach(track => track.stop());
+      this.remoteStream.getTracks().forEach((track: MediaStreamTrack) => track.stop());
     }
   }
 }

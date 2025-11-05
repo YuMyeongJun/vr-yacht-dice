@@ -3,7 +3,6 @@
 import { Socket } from 'socket.io-client';
 import { YachtDiceGame } from './game';
 import { WebRTCManager } from './webrtc';
-import { ScoreCategory } from './types';
 
 let socket: Socket;
 let game: YachtDiceGame | null = null;
@@ -190,7 +189,7 @@ function showScoreCategoryModal(): void {
     return;
   }
   
-  const availableCategories = game.scoreCategories.filter(category => {
+  const availableCategories = game.scoreCategories.filter((category) => {
     const playerKey = `player${game.currentPlayer}` as keyof typeof game.scores;
     return !game.scores[playerKey][category];
   });

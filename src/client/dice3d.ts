@@ -4,7 +4,6 @@ import { DicePosition, DiceRotation } from './types';
 import { YachtDiceGame } from './game';
 
 export class Dice3DManager {
-  private scene: HTMLElement;
   private diceArea: HTMLElement;
   private gameInstance: YachtDiceGame | null;
   private diceEntities: HTMLElement[];
@@ -12,8 +11,7 @@ export class Dice3DManager {
   private rollAnimationId: number | null;
   private dicePositions: DicePosition[];
 
-  constructor(scene: HTMLElement, diceArea: HTMLElement, gameInstance: YachtDiceGame | null = null) {
-    this.scene = scene;
+  constructor(_scene: HTMLElement, diceArea: HTMLElement, gameInstance: YachtDiceGame | null = null) {
     this.diceArea = diceArea;
     this.gameInstance = gameInstance;
     this.diceEntities = [];
@@ -43,10 +41,10 @@ export class Dice3DManager {
         const dice = this.diceEntities[i];
         if (dice) {
           dice.setAttribute('visible', true);
-          const faces = dice.querySelectorAll('a-entity');
-          faces.forEach((face: Element) => {
-            (face as HTMLElement).setAttribute('visible', true);
-          });
+                const faces = dice.querySelectorAll('a-entity');
+                faces.forEach((face) => {
+                  (face as HTMLElement).setAttribute('visible', true);
+                });
         }
       }
     }, 500);
@@ -203,10 +201,9 @@ export class Dice3DManager {
     const dirY = Math.random() * 3000;
     const dirZ = Math.random() * 3000;
     
-    let startTime = Date.now();
-    const spinSpeed = 30;
-    
-    const animate = (): void => {
+        let startTime = Date.now();
+        
+        const animate = (): void => {
       const elapsed = Date.now() - startTime;
       if (elapsed < duration) {
         const progress = elapsed / duration;

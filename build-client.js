@@ -19,7 +19,8 @@ const buildOptions = {
   },
   loader: {
     '.ts': 'ts'
-  }
+  },
+  tsconfig: 'tsconfig.client.json'
 };
 
 if (isWatch) {

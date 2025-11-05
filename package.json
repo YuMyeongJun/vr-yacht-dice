@@ -4,7 +4,7 @@
   "description": "VR 요트다이스 게임 - 화상통화 멀티플레이어",
   "main": "dist/server.js",
   "scripts": {
-    "build": "tsc && node build-client.js",
+    "build": "npm run build:server && npm run build:client",
     "build:server": "tsc",
     "build:client": "node build-client.js",
     "start": "npm run build && node dist/server.js",

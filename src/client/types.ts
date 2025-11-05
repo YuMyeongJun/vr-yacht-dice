@@ -40,9 +40,6 @@ export type ScoreCategory =
 declare global {
   interface HTMLElement {
     hasLoaded?: boolean;
-    setAttribute(name: string, value: any): void;
-    getAttribute(name: string): any;
-    querySelectorAll(selector: string): NodeListOf<Element>;
   }
   
   interface Window {
