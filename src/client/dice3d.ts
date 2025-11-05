@@ -56,7 +56,7 @@ export class Dice3DManager {
     dice.setAttribute('id', `dice-${index}`);
     dice.setAttribute('position', `${pos.x} ${pos.y} ${pos.z}`);
     dice.setAttribute('class', 'dice-3d');
-    dice.setAttribute('geometry', 'primitive: box; width: 0.3; height: 0.3; depth: 0.3');
+    dice.setAttribute('geometry', 'primitive: box; width: 0.15; height: 0.15; depth: 0.15');
     dice.setAttribute('material', 'color: #FFE5B4; metalness: 0.2; roughness: 0.8; emissive: #FFE5B4; emissiveIntensity: 0.3');
     dice.setAttribute('rotation', '0 0 0');
     dice.setAttribute('scale', '1 1 1');
@@ -102,7 +102,7 @@ export class Dice3DManager {
   }
 
   private createDiceFace(dice: HTMLElement, faceNumber: number): void {
-    const diceSize = 0.3;
+    const diceSize = 0.15;
     const offset = diceSize / 2 + 0.002;
     
     const positions = [
@@ -126,9 +126,9 @@ export class Dice3DManager {
     text.setAttribute('value', config.value.toString());
     text.setAttribute('align', 'center');
     text.setAttribute('position', '0 0 0.005');
-    text.setAttribute('scale', '2 2 2');
+    text.setAttribute('scale', '1.5 1.5 1.5');
     text.setAttribute('color', '#FFFFFF');
-    text.setAttribute('width', '8');
+    text.setAttribute('width', '6');
     text.setAttribute('baseline', 'center');
     text.setAttribute('side', 'double');
     text.setAttribute('negate', 'false');
