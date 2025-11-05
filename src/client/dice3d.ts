@@ -422,25 +422,25 @@ export class Dice3DManager {
   private getDiceRotationForCameraView(value: number): DiceRotation {
     // 카메라 위치: (0, 1.4, 0.8)
     // 주사위 중심: (0, 1.3, -1.2)
-    // 카메라에서 주사위로의 방향 벡터 계산
+    // 카메라에서 주사위로의 방향 벡터 계산 (주사위 → 카메라)
     const cameraPos = { x: 0, y: 1.4, z: 0.8 };
     const diceWorldPos = { x: 0, y: 1.3, z: -1.2 };
-    const cameraToDice = {
-      x: diceWorldPos.x - cameraPos.x,
-      y: diceWorldPos.y - cameraPos.y,
-      z: diceWorldPos.z - cameraPos.z
+    const diceToCamera = {
+      x: cameraPos.x - diceWorldPos.x,
+      y: cameraPos.y - diceWorldPos.y,
+      z: cameraPos.z - diceWorldPos.z
     };
     
     // 정규화
     const length = Math.sqrt(
-      cameraToDice.x * cameraToDice.x + 
-      cameraToDice.y * cameraToDice.y + 
-      cameraToDice.z * cameraToDice.z
+      diceToCamera.x * diceToCamera.x + 
+      diceToCamera.y * diceToCamera.y + 
+      diceToCamera.z * diceToCamera.z
     );
     const cameraDir = {
-      x: cameraToDice.x / length,
-      y: cameraToDice.y / length,
-      z: cameraToDice.z / length
+      x: diceToCamera.x / length,
+      y: diceToCamera.y / length,
+      z: diceToCamera.z / length
     };
     
     // 주사위 각 면의 법선 벡터 (월드 좌표계, 주사위가 회전하지 않은 기본 상태)
@@ -455,7 +455,6 @@ export class Dice3DManager {
     
     // 각 면과 카메라 방향의 내적 계산
     // 카메라 방향 벡터와 면의 법선 벡터의 내적이 클수록 그 면이 카메라를 향하고 있음
-    // 카메라가 주사위를 바라보는 방향이므로, 카메라 방향 벡터를 뒤집어서 비교
     const faceDots = faceNormals.map(face => {
       const dot = cameraDir.x * face.x + cameraDir.y * face.y + cameraDir.z * face.z;
       return { value: face.value, dot };
@@ -464,83 +463,42 @@ export class Dice3DManager {
     // 내적이 가장 큰 면 찾기 (카메라를 가장 많이 향하는 면)
     const bestFace = faceDots.reduce((max, face) => face.dot > max.dot ? face : max);
     
-    // value에 해당하는 면을 카메라 방향으로 향하도록 회전
-    // bestFace는 카메라가 가장 잘 볼 수 있는 면
-    // value를 bestFace 위치로 회전시켜야 함
-    
-    // 카메라 방향과 가장 가까운 면이 bestFace
-    // value에 해당하는 면을 bestFace 위치로 회전시키는 회전값 계산
-    // 이는 value를 위로 올리는 회전값에, bestFace를 위로 올리는 회전값의 역을 적용하는 것과 같음
-    
-    // 간단하게: 카메라가 위에서 앞쪽으로 기울어져 있으므로,
-    // 주로 위쪽(Y+) 면이 가장 잘 보이지만, 약간의 앞쪽(Z+) 성분도 있음
-    // 실제 bestFace를 확인해보면 주로 위쪽(값 1) 또는 앞쪽(값 2)일 것
-    
-    // value를 bestFace 위치로 회전시키는 방법:
-    // 1. value를 위로 올리는 회전: getDiceRotationForValue(value)
-    // 2. bestFace를 위로 올리는 회전: getDiceRotationForValue(bestFace.value)
-    // 3. value를 bestFace 위치로: value를 위로 올린 후, bestFace를 위로 올리는 회전의 역을 적용
-    
-    // 더 간단한 방법: bestFace.value 위치에 value가 오도록 회전
-    // 이는 value를 bestFace.value 위치로 회전시키는 것
-    
-    // value에 해당하는 면을 bestFace.value 위치로 회전시켜야 함
-    // 즉, value를 카메라가 가장 잘 보는 위치(bestFace.value)로 회전
-    
-    // 간단한 방법: bestFace.value 위치에 value가 오도록 회전
-    // 이는 value를 bestFace.value 위치로 회전시키는 것
-    
+    // value에 해당하는 면을 bestFace.value 위치로 회전
     // 각 면을 다른 면 위치로 회전시키는 회전 매핑
-    // 키: "fromValue->toValue" 형식
     const rotationMap: Record<string, DiceRotation> = {
       // 같은 값이면 회전 없음
-      '1->1': { x: 0, y: 0, z: 0 },
-      '6->6': { x: 0, y: 0, z: 0 },
-      '3->3': { x: 0, y: 0, z: 0 },
-      '4->4': { x: 0, y: 0, z: 0 },
-      '2->2': { x: 0, y: 0, z: 0 },
-      '5->5': { x: 0, y: 0, z: 0 },
+      '1->1': { x: 0, y: 0, z: 0 }, '6->6': { x: 0, y: 0, z: 0 },
+      '3->3': { x: 0, y: 0, z: 0 }, '4->4': { x: 0, y: 0, z: 0 },
+      '2->2': { x: 0, y: 0, z: 0 }, '5->5': { x: 0, y: 0, z: 0 },
       
-      // 값 1 위치로 다른 값 회전
-      '6->1': { x: 180, y: 0, z: 0 },
-      '3->1': { x: -90, y: 0, z: 0 },
-      '4->1': { x: 90, y: 0, z: 0 },
-      '2->1': { x: 90, y: 0, z: -90 },
+      // 값 1(위쪽) 위치로 다른 값 회전
+      '6->1': { x: 180, y: 0, z: 0 }, '3->1': { x: -90, y: 0, z: 0 },
+      '4->1': { x: 90, y: 0, z: 0 }, '2->1': { x: 90, y: 0, z: -90 },
       '5->1': { x: -90, y: 0, z: 90 },
       
-      // 값 6 위치로 다른 값 회전
-      '1->6': { x: 180, y: 0, z: 0 },
-      '3->6': { x: 90, y: 0, z: 0 },
-      '4->6': { x: -90, y: 0, z: 0 },
-      '2->6': { x: -90, y: 0, z: -90 },
+      // 값 6(아래쪽) 위치로 다른 값 회전
+      '1->6': { x: 180, y: 0, z: 0 }, '3->6': { x: 90, y: 0, z: 0 },
+      '4->6': { x: -90, y: 0, z: 0 }, '2->6': { x: -90, y: 0, z: -90 },
       '5->6': { x: 90, y: 0, z: 90 },
       
-      // 값 3 위치로 다른 값 회전
-      '1->3': { x: 90, y: 0, z: 0 },
-      '6->3': { x: -90, y: 0, z: 0 },
-      '4->3': { x: 180, y: 0, z: 0 },
-      '2->3': { x: 90, y: 90, z: 0 },
-      '5->3': { x: 90, y: -90, z: 0 },
+      // 값 3(오른쪽) 위치로 다른 값 회전
+      '1->3': { x: 90, y: 0, z: 0 }, '6->3': { x: -90, y: 0, z: 0 },
+      '4->3': { x: 180, y: 0, z: 0 }, '2->3': { x: 0, y: -90, z: 0 },
+      '5->3': { x: 0, y: 90, z: 0 },
       
-      // 값 4 위치로 다른 값 회전
-      '1->4': { x: -90, y: 0, z: 0 },
-      '6->4': { x: 90, y: 0, z: 0 },
-      '3->4': { x: 180, y: 0, z: 0 },
-      '2->4': { x: -90, y: 90, z: 0 },
-      '5->4': { x: -90, y: -90, z: 0 },
+      // 값 4(왼쪽) 위치로 다른 값 회전
+      '1->4': { x: -90, y: 0, z: 0 }, '6->4': { x: 90, y: 0, z: 0 },
+      '3->4': { x: 180, y: 0, z: 0 }, '2->4': { x: 0, y: 90, z: 0 },
+      '5->4': { x: 0, y: -90, z: 0 },
       
-      // 값 2 위치로 다른 값 회전
-      '1->2': { x: -90, y: 0, z: 90 },
-      '6->2': { x: 90, y: 0, z: 90 },
-      '3->2': { x: -90, y: -90, z: 90 },
-      '4->2': { x: 90, y: -90, z: 90 },
+      // 값 2(앞쪽) 위치로 다른 값 회전
+      '1->2': { x: -90, y: 0, z: 90 }, '6->2': { x: 90, y: 0, z: 90 },
+      '3->2': { x: 0, y: 90, z: 90 }, '4->2': { x: 0, y: -90, z: 90 },
       '5->2': { x: 180, y: 0, z: 0 },
       
-      // 값 5 위치로 다른 값 회전
-      '1->5': { x: 90, y: 0, z: -90 },
-      '6->5': { x: -90, y: 0, z: -90 },
-      '3->5': { x: 90, y: -90, z: -90 },
-      '4->5': { x: -90, y: -90, z: -90 },
+      // 값 5(뒤쪽) 위치로 다른 값 회전
+      '1->5': { x: 90, y: 0, z: -90 }, '6->5': { x: -90, y: 0, z: -90 },
+      '3->5': { x: 0, y: -90, z: -90 }, '4->5': { x: 0, y: 90, z: -90 },
       '2->5': { x: 180, y: 0, z: 0 }
     };
     
@@ -551,7 +509,7 @@ export class Dice3DManager {
       return rotation;
     }
     
-    // 매핑이 없으면 기본 회전 사용
+    // 매핑이 없으면 기본 회전 사용 (value를 위로)
     return this.getDiceRotationForValue(value);
   }
 
