@@ -170,7 +170,8 @@ export class YachtDiceGame {
         return (has12345 || has23456) ? 30 : 0;
       }
       case 'Yacht':
-        return counts.every(c => c === 5) ? 50 : 0;
+        // 모든 주사위가 같은 값인지 확인 (하나의 숫자가 5개)
+        return counts.some(c => c === 5) ? 50 : 0;
       default: return 0;
     }
   }
