@@ -51,6 +51,7 @@ export class YachtDiceGame {
     
     this.updateDiceDisplay();
     this.updateScoreboard();
+    this.updateUI();
   }
 
   async rollDice(): Promise<void> {

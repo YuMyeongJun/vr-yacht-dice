@@ -65,6 +65,9 @@ startGameBtn?.addEventListener('click', () => {
   webrtc = new WebRTCManager(socket, roomId);
   
   setupGameControls();
+  
+  // UI 초기화
+  game.updateUI();
 });
 
 // 게임 컨트롤 설정
