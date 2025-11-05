@@ -484,24 +484,75 @@ export class Dice3DManager {
     // 더 간단한 방법: bestFace.value 위치에 value가 오도록 회전
     // 이는 value를 bestFace.value 위치로 회전시키는 것
     
+    // value에 해당하는 면을 bestFace.value 위치로 회전시켜야 함
+    // 즉, value를 카메라가 가장 잘 보는 위치(bestFace.value)로 회전
+    
+    // 간단한 방법: bestFace.value 위치에 value가 오도록 회전
+    // 이는 value를 bestFace.value 위치로 회전시키는 것
+    
     // 각 면을 다른 면 위치로 회전시키는 회전 매핑
-    // fromFace -> toFace: fromFace를 toFace 위치로 회전
-    const getRotationFromTo = (fromValue: number, toValue: number): DiceRotation => {
-      if (fromValue === toValue) return { x: 0, y: 0, z: 0 };
+    // 키: "fromValue->toValue" 형식
+    const rotationMap: Record<string, DiceRotation> = {
+      // 같은 값이면 회전 없음
+      '1->1': { x: 0, y: 0, z: 0 },
+      '6->6': { x: 0, y: 0, z: 0 },
+      '3->3': { x: 0, y: 0, z: 0 },
+      '4->4': { x: 0, y: 0, z: 0 },
+      '2->2': { x: 0, y: 0, z: 0 },
+      '5->5': { x: 0, y: 0, z: 0 },
       
-      // fromValue를 위로 올리는 회전
-      const fromRot = this.getDiceRotationForValue(fromValue);
-      // toValue를 위로 올리는 회전
-      const toRot = this.getDiceRotationForValue(toValue);
+      // 값 1 위치로 다른 값 회전
+      '6->1': { x: 180, y: 0, z: 0 },
+      '3->1': { x: -90, y: 0, z: 0 },
+      '4->1': { x: 90, y: 0, z: 0 },
+      '2->1': { x: 90, y: 0, z: -90 },
+      '5->1': { x: -90, y: 0, z: 90 },
       
-      // fromValue를 toValue 위치로 회전 = fromRot 후 toRot의 역 적용
-      // 하지만 회전은 가환적이지 않으므로 간단하게 처리
-      // 실제로는 value를 bestFace 위치로 회전
-      return this.getDiceRotationForValue(value);
+      // 값 6 위치로 다른 값 회전
+      '1->6': { x: 180, y: 0, z: 0 },
+      '3->6': { x: 90, y: 0, z: 0 },
+      '4->6': { x: -90, y: 0, z: 0 },
+      '2->6': { x: -90, y: 0, z: -90 },
+      '5->6': { x: 90, y: 0, z: 90 },
+      
+      // 값 3 위치로 다른 값 회전
+      '1->3': { x: 90, y: 0, z: 0 },
+      '6->3': { x: -90, y: 0, z: 0 },
+      '4->3': { x: 180, y: 0, z: 0 },
+      '2->3': { x: 90, y: 90, z: 0 },
+      '5->3': { x: 90, y: -90, z: 0 },
+      
+      // 값 4 위치로 다른 값 회전
+      '1->4': { x: -90, y: 0, z: 0 },
+      '6->4': { x: 90, y: 0, z: 0 },
+      '3->4': { x: 180, y: 0, z: 0 },
+      '2->4': { x: -90, y: 90, z: 0 },
+      '5->4': { x: -90, y: -90, z: 0 },
+      
+      // 값 2 위치로 다른 값 회전
+      '1->2': { x: -90, y: 0, z: 90 },
+      '6->2': { x: 90, y: 0, z: 90 },
+      '3->2': { x: -90, y: -90, z: 90 },
+      '4->2': { x: 90, y: -90, z: 90 },
+      '5->2': { x: 180, y: 0, z: 0 },
+      
+      // 값 5 위치로 다른 값 회전
+      '1->5': { x: 90, y: 0, z: -90 },
+      '6->5': { x: -90, y: 0, z: -90 },
+      '3->5': { x: 90, y: -90, z: -90 },
+      '4->5': { x: -90, y: -90, z: -90 },
+      '2->5': { x: 180, y: 0, z: 0 }
     };
     
-    // value를 bestFace 위치로 회전
-    return getRotationFromTo(value, bestFace.value);
+    const key = `${value}->${bestFace.value}`;
+    const rotation = rotationMap[key];
+    
+    if (rotation) {
+      return rotation;
+    }
+    
+    // 매핑이 없으면 기본 회전 사용
+    return this.getDiceRotationForValue(value);
   }
 
   resetDice(): void {
