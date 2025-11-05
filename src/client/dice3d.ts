@@ -105,16 +105,76 @@ export class Dice3DManager {
     const diceSize = 0.15;
     const offset = diceSize / 2 + 0.001;
     const dotSize = 0.025;
-    const dotOffset = diceSize * 0.25;
+    const dotOffset = diceSize * 0.28; // 점 간격 조정
     
-    // 주사위 눈 패턴 (실제 주사위 패턴과 일치하도록)
+    // 표준 주사위 패턴 (마주보는 면의 합 = 7)
+    // face 0: 위 (Y+) -> 1
+    // face 1: 아래 (Y-) -> 6
+    // face 2: 오른쪽 (X+) -> 3
+    // face 3: 왼쪽 (X-) -> 4
+    // face 4: 앞 (Z+) -> 2
+    // face 5: 뒤 (Z-) -> 5
+    
     const positions = [
-      { pos: `0 ${offset} 0`, rot: '0 0 0', value: 1, dots: [[0, 0]] }, // 중앙 1개
-      { pos: `0 -${offset} 0`, rot: '180 0 0', value: 6, dots: [[-dotOffset, -dotOffset], [-dotOffset, 0], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, 0], [dotOffset, dotOffset]] }, // 2x3 그리드
-      { pos: `${offset} 0 0`, rot: '0 90 0', value: 3, dots: [[-dotOffset, -dotOffset], [0, 0], [dotOffset, dotOffset]] }, // 대각선 3개
-      { pos: `-${offset} 0 0`, rot: '0 -90 0', value: 4, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, dotOffset]] }, // 모서리 4개
-      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2, dots: [[-dotOffset, -dotOffset], [dotOffset, dotOffset]] }, // 대각선 2개 (왼쪽 위-오른쪽 아래)
-      { pos: `0 0 -${offset}`, rot: '90 0 0', value: 5, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [0, 0], [dotOffset, -dotOffset], [dotOffset, dotOffset]] } // 모서리 4개 + 중앙
+      // 위쪽 (Y+) - 1
+      { 
+        pos: `0 ${offset} 0`, 
+        rot: '0 0 0', 
+        value: 1, 
+        dots: [[0, 0]] 
+      },
+      // 아래쪽 (Y-) - 6
+      { 
+        pos: `0 -${offset} 0`, 
+        rot: '180 0 0', 
+        value: 6, 
+        dots: [
+          [-dotOffset, -dotOffset], [-dotOffset, 0], [-dotOffset, dotOffset],
+          [dotOffset, -dotOffset], [dotOffset, 0], [dotOffset, dotOffset]
+        ] 
+      },
+      // 오른쪽 (X+) - 3
+      { 
+        pos: `${offset} 0 0`, 
+        rot: '0 90 0', 
+        value: 3, 
+        dots: [
+          [-dotOffset, -dotOffset], 
+          [0, 0], 
+          [dotOffset, dotOffset]
+        ] 
+      },
+      // 왼쪽 (X-) - 4
+      { 
+        pos: `-${offset} 0 0`, 
+        rot: '0 -90 0', 
+        value: 4, 
+        dots: [
+          [-dotOffset, -dotOffset], [-dotOffset, dotOffset],
+          [dotOffset, -dotOffset], [dotOffset, dotOffset]
+        ] 
+      },
+      // 앞쪽 (Z+) - 2
+      { 
+        pos: `0 0 ${offset}`, 
+        rot: '-90 0 0', 
+        value: 2, 
+        dots: [
+          [-dotOffset, 0], 
+          [dotOffset, 0]
+        ] 
+      },
+      // 뒤쪽 (Z-) - 5
+      { 
+        pos: `0 0 -${offset}`, 
+        rot: '90 0 0', 
+        value: 5, 
+        dots: [
+          [-dotOffset, -dotOffset], [-dotOffset, dotOffset],
+          [0, 0],
+          [dotOffset, -dotOffset], [dotOffset, dotOffset]
+        ] 
+      }
     ];
     
     const config = positions[faceNumber];
@@ -123,12 +183,12 @@ export class Dice3DManager {
     face.setAttribute('position', config.pos);
     face.setAttribute('rotation', config.rot);
     
-    // 주사위 눈을 평평한 원형 점으로 표현 (작은 구체를 매우 얇게)
+    // 주사위 눈을 평평한 원형 점으로 표현
     config.dots.forEach((dotPos) => {
       const dot = document.createElement('a-entity') as HTMLElement;
-      // 작은 구체를 매우 얇게 만들어서 평평하게 보이게
       dot.setAttribute('geometry', `primitive: sphere; radius: ${dotSize}; segmentsWidth: 16; segmentsHeight: 16`);
       dot.setAttribute('material', 'color: #000000; shader: flat; side: double; opacity: 1');
+      // X, Y 좌표 사용 (Z는 면의 앞쪽으로 살짝)
       dot.setAttribute('position', `${dotPos[0]} ${dotPos[1]} 0.001`);
       dot.setAttribute('scale', '1 1 0.1'); // Z축을 매우 얇게 만들어서 평평하게
       face.appendChild(dot);
@@ -291,13 +351,15 @@ export class Dice3DManager {
   }
 
   private getDiceRotationForValue(value: number): DiceRotation {
+    // 주사위 값에 따른 회전 매핑 (createDiceFace의 positions와 일치)
+    // 위(Y+): 1, 아래(Y-): 6, 오른쪽(X+): 3, 왼쪽(X-): 4, 앞(Z+): 2, 뒤(Z-): 5
     const rotations: Record<number, DiceRotation> = {
-      1: { x: 0, y: 0, z: 0 },
-      6: { x: 180, y: 0, z: 0 },
-      3: { x: 0, y: 90, z: 0 },
-      4: { x: 0, y: -90, z: 0 },
-      2: { x: -90, y: 0, z: 0 },
-      5: { x: 90, y: 0, z: 0 }
+      1: { x: 0, y: 0, z: 0 },      // 위쪽
+      6: { x: 180, y: 0, z: 0 },    // 아래쪽
+      3: { x: 0, y: 90, z: 0 },     // 오른쪽
+      4: { x: 0, y: -90, z: 0 },    // 왼쪽
+      2: { x: -90, y: 0, z: 0 },    // 앞쪽
+      5: { x: 90, y: 0, z: 0 }      // 뒤쪽
     };
     return rotations[value] || { x: 0, y: 0, z: 0 };
   }
