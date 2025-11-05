@@ -184,13 +184,18 @@ export class Dice3DManager {
     face.setAttribute('rotation', config.rot);
     
     // 주사위 눈을 평평한 원형 점으로 표현
+    // face 엔티티가 회전하므로, 점은 face의 로컬 좌표계에서 배치
+    // 모든 면에서 점은 로컬 좌표계의 XY 평면에 배치하고, Z+ 방향으로 살짝 올림
     config.dots.forEach((dotPos) => {
       const dot = document.createElement('a-entity') as HTMLElement;
       dot.setAttribute('geometry', `primitive: sphere; radius: ${dotSize}; segmentsWidth: 16; segmentsHeight: 16`);
       dot.setAttribute('material', 'color: #000000; shader: flat; side: double; opacity: 1');
-      // X, Y 좌표 사용 (Z는 면의 앞쪽으로 살짝)
+      
+      // face의 로컬 좌표계에서 점 배치
+      // face가 회전하므로, 점은 항상 로컬 XY 평면에서 배치하고 Z+로 살짝 올림
       dot.setAttribute('position', `${dotPos[0]} ${dotPos[1]} 0.001`);
-      dot.setAttribute('scale', '1 1 0.1'); // Z축을 매우 얇게 만들어서 평평하게
+      // 점을 면에 평평하게 만들기 위해 Y축을 얇게 (면이 회전하므로)
+      dot.setAttribute('scale', '1 1 0.1');
       face.appendChild(dot);
     });
     
