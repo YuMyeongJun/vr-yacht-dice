@@ -103,15 +103,17 @@ export class Dice3DManager {
 
   private createDiceFace(dice: HTMLElement, faceNumber: number): void {
     const diceSize = 0.15;
-    const offset = diceSize / 2 + 0.002;
+    const offset = diceSize / 2 + 0.001;
+    const dotSize = 0.02;
+    const dotOffset = diceSize * 0.25;
     
     const positions = [
-      { pos: `0 ${offset} 0`, rot: '0 0 0', value: 1 },
-      { pos: `0 -${offset} 0`, rot: '180 0 0', value: 6 },
-      { pos: `${offset} 0 0`, rot: '0 90 0', value: 3 },
-      { pos: `-${offset} 0 0`, rot: '0 -90 0', value: 4 },
-      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2 },
-      { pos: `0 0 -${offset}`, rot: '90 0 0', value: 5 }
+      { pos: `0 ${offset} 0`, rot: '0 0 0', value: 1, dots: [[0, 0]] },
+      { pos: `0 -${offset} 0`, rot: '180 0 0', value: 6, dots: [[-dotOffset, -dotOffset], [-dotOffset, 0], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, 0], [dotOffset, dotOffset]] },
+      { pos: `${offset} 0 0`, rot: '0 90 0', value: 3, dots: [[-dotOffset, -dotOffset], [0, 0], [dotOffset, dotOffset]] },
+      { pos: `-${offset} 0 0`, rot: '0 -90 0', value: 4, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [dotOffset, -dotOffset], [dotOffset, dotOffset]] },
+      { pos: `0 0 ${offset}`, rot: '-90 0 0', value: 2, dots: [[-dotOffset, 0], [dotOffset, 0]] },
+      { pos: `0 0 -${offset}`, rot: '90 0 0', value: 5, dots: [[-dotOffset, -dotOffset], [-dotOffset, dotOffset], [0, 0], [dotOffset, -dotOffset], [dotOffset, dotOffset]] }
     ];
     
     const config = positions[faceNumber];
@@ -119,20 +121,15 @@ export class Dice3DManager {
     
     face.setAttribute('position', config.pos);
     face.setAttribute('rotation', config.rot);
-    face.setAttribute('geometry', `primitive: plane; width: ${diceSize}; height: ${diceSize}`);
-    face.setAttribute('material', 'color: #000000; transparent: true; opacity: 0; shader: flat; side: double');
     
-    const text = document.createElement('a-text') as HTMLElement;
-    text.setAttribute('value', config.value.toString());
-    text.setAttribute('align', 'center');
-    text.setAttribute('position', '0 0 0.01');
-    text.setAttribute('scale', '1.2 1.2 1.2');
-    text.setAttribute('color', '#000000');
-    text.setAttribute('width', '5');
-    text.setAttribute('baseline', 'center');
-    text.setAttribute('side', 'double');
-    text.setAttribute('negate', 'false');
-    face.appendChild(text);
+    // 주사위 눈을 점으로 표현
+    config.dots.forEach((dotPos, index) => {
+      const dot = document.createElement('a-entity') as HTMLElement;
+      dot.setAttribute('geometry', `primitive: sphere; radius: ${dotSize}`);
+      dot.setAttribute('material', 'color: #000000; shader: flat');
+      dot.setAttribute('position', `${dotPos[0]} ${dotPos[1]} 0.001`);
+      face.appendChild(dot);
+    });
     
     dice.appendChild(face);
   }
