@@ -91,13 +91,9 @@ function setupGameControls(): void {
   endTurnBtn?.addEventListener('click', () => {
     if (!game) return;
     
+    // 로컬 멀티플레이어 모드: 턴 체크 제거
     if (game.rollsLeft > 0) {
       alert(`아직 ${game.rollsLeft}번 더 굴릴 수 있습니다.`);
-      return;
-    }
-    
-    if (game.currentPlayer !== game.playerNumber) {
-      alert('현재는 상대방의 턴입니다.');
       return;
     }
     

@@ -55,12 +55,7 @@ export class YachtDiceGame {
   }
 
   async rollDice(): Promise<void> {
-    // 턴 체크를 먼저 수행
-    if (this.currentPlayer !== this.playerNumber) {
-      alert('현재는 상대방의 턴입니다.');
-      return;
-    }
-    
+    // 로컬 멀티플레이어 모드: 턴 체크 제거 (같은 컴퓨터에서 두 명이 플레이)
     if (this.rollsLeft <= 0) {
       alert('더 이상 주사위를 굴릴 수 없습니다. 턴을 종료하세요.');
       return;
@@ -88,13 +83,9 @@ export class YachtDiceGame {
   }
 
   toggleDice(index: number): void {
+    // 로컬 멀티플레이어 모드: 턴 체크 제거
     if (this.rollsLeft >= 3) {
       alert('주사위를 먼저 굴려주세요.');
-      return;
-    }
-    
-    if (this.currentPlayer !== this.playerNumber) {
-      alert('현재는 상대방의 턴입니다.');
       return;
     }
 
@@ -254,17 +245,20 @@ export class YachtDiceGame {
     
     const rollBtn = document.getElementById('rollDiceBtn') as HTMLButtonElement;
     if (rollBtn) {
-      rollBtn.disabled = this.rollsLeft <= 0 || this.currentPlayer !== this.playerNumber;
+      // 로컬 멀티플레이어: 턴 체크 제거, rollsLeft만 체크
+      rollBtn.disabled = this.rollsLeft <= 0;
     }
     
     const keepBtn = document.getElementById('keepDiceBtn') as HTMLButtonElement;
     if (keepBtn) {
-      keepBtn.disabled = this.keptDice.length === 0 || this.currentPlayer !== this.playerNumber;
+      // 로컬 멀티플레이어: 턴 체크 제거
+      keepBtn.disabled = this.keptDice.length === 0;
     }
     
     const endTurnBtn = document.getElementById('endTurnBtn') as HTMLButtonElement;
     if (endTurnBtn) {
-      endTurnBtn.disabled = this.rollsLeft > 0 || this.currentPlayer !== this.playerNumber;
+      // 로컬 멀티플레이어: 턴 체크 제거, rollsLeft만 체크
+      endTurnBtn.disabled = this.rollsLeft > 0;
       
       if (this.rollsLeft <= 0 && this.currentPlayer === this.playerNumber) {
         endTurnBtn.textContent = '턴 종료 (점수 선택)';
