@@ -6,4 +6,6 @@ node_modules/
 .idea/
 dist/
 *.tsbuildinfo
+public/bundle.js
+public/bundle.js.map
 

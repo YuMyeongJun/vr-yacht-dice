@@ -63,7 +63,7 @@ npm start
 
 ## 기술 스택
 
-- **Frontend**: A-Frame (VR), HTML5, CSS3, JavaScript
+- **Frontend**: A-Frame (VR), HTML5, CSS3, TypeScript (esbuild 번들링)
 - **Backend**: Node.js, Express, TypeScript
 - **Networking**: Socket.io
 - **WebRTC**: Simple-peer
