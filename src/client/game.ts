@@ -248,7 +248,7 @@ export class YachtDiceGame {
   updateUI(): void {
     const currentTurnEl = document.getElementById('currentTurn');
     if (currentTurnEl) {
-      currentTurnEl.textContent = `현재 턴: 플레이어 ${this.currentPlayer}`;
+      currentTurnEl.textContent = `현재 턴: 플레이어 ${this.currentPlayer} ${this.currentPlayer === this.playerNumber ? '(나)' : '(상대방)'}`;
     }
     
     const rollBtn = document.getElementById('rollDiceBtn') as HTMLButtonElement;
