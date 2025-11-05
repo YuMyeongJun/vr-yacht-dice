@@ -260,12 +260,11 @@ export class YachtDiceGame {
       // 로컬 멀티플레이어: 턴 체크 제거, rollsLeft만 체크
       endTurnBtn.disabled = this.rollsLeft > 0;
       
-      if (this.rollsLeft <= 0 && this.currentPlayer === this.playerNumber) {
+      // 로컬 멀티플레이어: 턴 체크 제거
+      if (this.rollsLeft <= 0) {
         endTurnBtn.textContent = '턴 종료 (점수 선택)';
-      } else if (this.rollsLeft > 0) {
-        endTurnBtn.textContent = `턴 종료 (${this.rollsLeft}회 남음)`;
       } else {
-        endTurnBtn.textContent = '턴 종료';
+        endTurnBtn.textContent = `턴 종료 (${this.rollsLeft}회 남음)`;
       }
     }
   }
