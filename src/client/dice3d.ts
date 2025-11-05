@@ -153,8 +153,10 @@ export class Dice3DManager {
       }
     }
     
+    // 애니메이션 완료 대기
     await new Promise(resolve => setTimeout(resolve, rollDuration + 100));
     
+    // 모든 주사위의 최종 값을 정확하게 설정
     for (let i = 0; i < 5; i++) {
       this.setDiceValue(i, diceValues[i]);
     }
@@ -183,11 +185,15 @@ export class Dice3DManager {
     dice.setAttribute('rotation', `${initialRotation.x} ${initialRotation.y} ${initialRotation.z}`);
     
     const rotations = this.getDiceRotationForValue(targetValue);
+    // 애니메이션 중에는 랜덤 회전을 추가하지만, 최종값은 정확해야 함
     const randomOffset: DiceRotation = {
       x: Math.random() * 360,
       y: Math.random() * 360,
       z: Math.random() * 360
     };
+    
+    // 최종 회전값은 정확한 값으로 설정 (랜덤 오프셋 제거)
+    const finalRotation: DiceRotation = rotations;
     
     const targetRotation: DiceRotation = {
       x: rotations.x + randomOffset.x,
@@ -254,10 +260,12 @@ export class Dice3DManager {
           y: finalY,
           z: pos.z
         });
+        // 최종 회전값은 정확한 값으로 설정 (랜덤 오프셋 없이)
+        const finalRotations = this.getDiceRotationForValue(targetValue);
         dice.setAttribute('rotation', {
-          x: targetRotation.x,
-          y: targetRotation.y,
-          z: targetRotation.z
+          x: finalRotations.x,
+          y: finalRotations.y,
+          z: finalRotations.z
         });
         this.isRolling = false;
       }
