@@ -122,12 +122,13 @@ export class Dice3DManager {
     face.setAttribute('position', config.pos);
     face.setAttribute('rotation', config.rot);
     
-    // 주사위 눈을 점으로 표현
-    config.dots.forEach((dotPos, index) => {
+    // 주사위 눈을 평평한 원형 점으로 표현
+    config.dots.forEach((dotPos) => {
       const dot = document.createElement('a-entity') as HTMLElement;
-      dot.setAttribute('geometry', `primitive: sphere; radius: ${dotSize}`);
-      dot.setAttribute('material', 'color: #000000; shader: flat');
+      dot.setAttribute('geometry', `primitive: circle; radius: ${dotSize}`);
+      dot.setAttribute('material', 'color: #000000; shader: flat; side: double');
       dot.setAttribute('position', `${dotPos[0]} ${dotPos[1]} 0.001`);
+      dot.setAttribute('rotation', '0 0 0');
       face.appendChild(dot);
     });
     
